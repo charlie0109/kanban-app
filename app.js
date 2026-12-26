@@ -25,6 +25,7 @@
   const taskInput = document.getElementById("task-input");
   const assigneeInput = document.getElementById("assignee-input");
   const prioritySelect = document.getElementById("priority-select");
+  const dueDateInput = document.getElementById("due-date-input");
   const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
   const countAllEl = document.getElementById("count-all");
   const countWorkEl = document.getElementById("count-work");
@@ -76,6 +77,26 @@
     return Object.prototype.hasOwnProperty.call(PRIORITY_ORDER, value);
   }
 
+  function isValidDueDate(value) {
+    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  }
+
+  function getLocalTodayKey() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  function formatDueDate(dateStr) {
+    return dateStr.split("-").join("/");
+  }
+
+  function isDueTodayOrOverdue(dateStr) {
+    return dateStr <= getLocalTodayKey();
+  }
+
   function normalizeTask(raw) {
     if (!raw || typeof raw !== "object") return null;
     const title = typeof raw.title === "string" ? raw.title.trim() : "";
@@ -84,6 +105,7 @@
     const category = raw.category === "life" ? "life" : "work";
     const priority = isValidPriority(raw.priority) ? raw.priority : "medium";
     const assignee = typeof raw.assignee === "string" ? raw.assignee.trim() : "";
+    const dueDate = isValidDueDate(raw.dueDate) ? raw.dueDate : "";
     const id = typeof raw.id === "string" && raw.id ? raw.id : generateId();
     const status = isValidStatus(raw.status)
       ? raw.status
@@ -93,7 +115,7 @@
     const completed = status === "done";
     const createdAt = typeof raw.createdAt === "number" ? raw.createdAt : Date.now();
 
-    return { id, title, assignee, category, priority, status, completed, createdAt };
+    return { id, title, assignee, category, priority, dueDate, status, completed, createdAt };
   }
 
   function loadTasks() {
@@ -116,7 +138,7 @@
     }
   }
 
-  function addTask(title, category, assignee, priority) {
+  function addTask(title, category, assignee, priority, dueDate) {
     const cleanTitle = title.trim();
     if (!cleanTitle) return;
 
@@ -126,6 +148,7 @@
       assignee: assignee.trim(),
       category: category === "life" ? "life" : "work",
       priority: isValidPriority(priority) ? priority : "medium",
+      dueDate: isValidDueDate(dueDate) ? dueDate : "",
       status: "todo",
       completed: false,
       createdAt: Date.now(),
@@ -259,6 +282,20 @@
       meta.appendChild(assigneeTag);
     }
 
+    if (task.dueDate) {
+      const dueDateTag = document.createElement("span");
+      dueDateTag.className = isDueTodayOrOverdue(task.dueDate)
+        ? "due-date-tag is-urgent"
+        : "due-date-tag";
+      const calendarIcon = createSvgIcon(
+        "M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 16H5V10h14Zm0-12H5V6h14Z",
+        "icon"
+      );
+      dueDateTag.appendChild(calendarIcon);
+      dueDateTag.appendChild(document.createTextNode(formatDueDate(task.dueDate)));
+      meta.appendChild(dueDateTag);
+    }
+
     body.appendChild(titleEl);
     body.appendChild(meta);
 
@@ -343,8 +380,9 @@
     event.preventDefault();
     const selectedCategory = taskForm.querySelector('input[name="category"]:checked')?.value || "work";
     const selectedPriority = prioritySelect.value || "medium";
-    addTask(taskInput.value, selectedCategory, assigneeInput.value, selectedPriority);
+    addTask(taskInput.value, selectedCategory, assigneeInput.value, selectedPriority, dueDateInput.value);
     taskInput.value = "";
+    dueDateInput.value = "";
     taskInput.focus();
   });
 

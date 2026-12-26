@@ -229,6 +229,40 @@ body {
   box-shadow: 0 0 0 3px rgba(194, 109, 74, 0.14);
 }
 
+.due-date-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.due-date-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(194, 109, 74, 0.14);
+}
+
+.due-date-field .icon {
+  width: 15px;
+  height: 15px;
+  fill: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.due-date-input {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  cursor: pointer;
+}
+
 .priority-select {
   border: 0;
   background: transparent;
@@ -691,6 +725,31 @@ body {
   height: 12px;
   fill: currentColor;
   opacity: 0.85;
+}
+
+.due-date-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--assignee-text);
+  background: var(--assignee-bg);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+}
+
+.due-date-tag .icon {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  opacity: 0.85;
+}
+
+.due-date-tag.is-urgent {
+  color: var(--danger);
+  background: var(--danger-bg);
+  font-weight: 600;
 }
 
 .task-item.completed .task-title {
